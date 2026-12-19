@@ -7,7 +7,7 @@
 
     <!-- Open Graph / Social Media Meta Tags -->
     <meta property="og:title" content="Thai Acuna | System Administrator & Home Lab Portfolio">
-    <meta property="og:description" content="Multi-node home lab topology, reverse proxies, wildcard TLS, and containerized infrastructure deployment.">
+    <meta property="og:description" content="Multi-node home lab: OPNsense edge firewall on Proxmox, redundant Pi-hole DNS, zero-trust remote access, reverse proxy with wildcard TLS, and a self-hosted local AI stack.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://themagicalforest.net">
     <meta property="og:image" content="https://themagicalforest.net/assets/og-preview.png">
@@ -40,19 +40,19 @@
         <nav class="container">
             <a href="#lab">Home Lab</a>
             <a href="#topology">Topology</a>
-            <a href="#case-study">Case Study</a>
+            <a href="#case-study">Case Studies</a>
             <a href="#snippets">Code Snippets</a>
             <a href="#projects">Projects</a>
         </nav>
     </header>
 
     <main class="container">
-        <!-- Live Health Status Badge -->
+        <!-- Status Badge -->
         <section id="status-bar">
             <div class="status-card">
                 <div class="status-left">
                     <span class="status-indicator online"></span>
-                    <span><strong>Infrastructure Status:</strong> All core nodes online (THQlab, THAIA, TheOnePump)</span>
+                    <span><strong>Infrastructure:</strong> Edge firewall (ZimaBoard 2), THQlab, THAIA, TheOnePump, Piboo</span>
                 </div>
                 <span class="status-domain">Domain: <code>themagicalforest.net</code></span>
             </div>
@@ -63,20 +63,36 @@
             <h2>Home Lab Infrastructure</h2>
             <div class="grid">
                 <div class="card">
+                    <h3>Edge Firewall (ZimaBoard 2)</h3>
+                    <p>Proxmox VE on Debian 13 hosting an OPNsense VM as the router, firewall and DHCP server, plus the primary Pi-hole in an LXC container. Replaced a consumer mesh router as the gateway.</p>
+                </div>
+                <div class="card">
                     <h3>THQlab Node</h3>
-                    <p>Docker Desktop & WSL2 Ubuntu host running Nginx Proxy Manager (80/443 ingress), Pi-hole DNS ad-blocking, and dedicated gaming containers.</p>
+                    <p>Ryzen 9 3900X, RTX 2060 SUPER. Docker in WSL2 Ubuntu, managed from Portainer: Nginx Proxy Manager, Immich, Vaultwarden, Homepage, Obsidian LiveSync, Penpot, game servers and a GPU-backed local AI stack.</p>
                 </div>
                 <div class="card">
                     <h3>THAIA Rig (Main Workstation)</h3>
-                    <p>Host running central Portainer UI and environment agents across private Twingate overlays.</p>
+                    <p>Ryzen 7 5800X, RTX 3070 Ti. Hosts the central Portainer server, the RustDesk relay and Twingate connectors.</p>
                 </div>
                 <div class="card">
                     <h3>TheOnePump Node</h3>
-                    <p>Entertainment & media node linked into Twingate zero-trust remote access overlay network.</p>
+                    <p>Living room media PC running a Portainer agent and Twingate connectors.</p>
+                </div>
+                <div class="card">
+                    <h3>Piboo (Raspberry Pi)</h3>
+                    <p>Secondary Pi-hole, kept in sync with the primary nightly by nebula-sync, and monitored with Cockpit.</p>
+                </div>
+                <div class="card">
+                    <h3>ThaiITBox (Debian MacBook)</h3>
+                    <p>A 2015 MacBook Pro repurposed with Debian 13 as a Tailscale subnet router and SSH jump box into the lab.</p>
+                </div>
+                <div class="card">
+                    <h3>Switching & Wi-Fi</h3>
+                    <p>TP-Link TL-SG108E managed switch for VLANs, unmanaged switches at the edges, and Orbi mesh units in access point mode.</p>
                 </div>
                 <div class="card">
                     <h3>Ingress & DNS Layer</h3>
-                    <p>Cloudflare DNS edge integration with Let's Encrypt wildcard SSL via Let's Encrypt DNS-01 verification challenges.</p>
+                    <p>Cloudflare DNS with Let's Encrypt wildcard SSL issued through DNS-01 challenges, terminated at Nginx Proxy Manager.</p>
                 </div>
             </div>
         </section>
@@ -87,50 +103,66 @@
             <div class="card">
                 <pre class="mermaid">
 flowchart TD
-    %% Ingress & Edge Layer
-    SubGraph1[Remote / Mobile Traffic]
-    Internet([Public Internet]) -->|DNS Resolution| CF[Cloudflare Edge DNS]
+    Internet([Public Internet]) -->|DNS Resolution| CF[Cloudflare DNS]
+    Remote[Remote / Mobile Devices]
 
-    %% Home Lab Subgraph
-    subgraph HomeLab ["Home Lab Infrastructure"]
+    subgraph Edge ["Edge: ZimaBoard 2 on Proxmox VE"]
         direction TB
-        Router[Netgear Orbi Mesh Router]
-        Pihole[Pi-hole DNS Sinkhole]
-        NPM[Nginx Proxy Manager Ingress]
-        PortainerUI[Portainer UI @ THAIA]
-        PiholeUI[Pi-hole Admin Web UI]
-        GamingServer[Server Container @ THQlab]
-
-        Router --> Pihole
-        Router --> NPM
-        Router -->|Direct UDP Game Ports| GamingServer
-
-        NPM -->|HTTP/443 Wildcard SSL| PortainerUI
-        NPM -->|Internal Forward| PiholeUI
+        OPN[OPNsense Firewall + DHCP]
+        PH1[Pi-hole Primary LXC]
     end
 
-    %% External Connections
-    SubGraph1 -->|Twingate VPN Tunnel| Router
-    CF -.->|HTTPS / API Challenge| NPM
+    Internet --> Modem[ISP Modem]
+    Modem --> OPN
+    OPN --> Switch[Managed Switch TL-SG108E]
+
+    subgraph LAN ["Home Lab LAN"]
+        direction TB
+        Switch --> AP[Orbi Mesh in AP Mode]
+        Switch --> THQ[THQlab: Docker Services + Local AI]
+        Switch --> THAIA[THAIA: Portainer + RustDesk]
+        Switch --> TOP[TheOnePump: Media Node]
+        Switch --> PH2[Piboo: Pi-hole Secondary]
+        Switch --> TIB[ThaiITBox: Tailscale Router]
+        THQ --> NPM[Nginx Proxy Manager]
+    end
+
+    PH1 -.->|nebula-sync| PH2
+    Remote -->|Twingate Zero Trust| THAIA
+    Remote -->|Tailscale| TIB
+    CF -.->|DNS-01 Challenge| NPM
                 </pre>
             </div>
         </section>
 
         <!-- Case Study Section -->
         <section id="case-study">
-            <h2>Project Case Study: Zero-Trust Remote Ingress & DNS Sinkholing</h2>
+            <h2>Project Case Studies</h2>
+
             <div class="card case-study-card">
-                <h3>Problem Statement</h3>
-                <p>Exposing home lab management web UIs (Portainer, Pi-hole) and custom game server instances directly to the public internet via port forwarding creates security vulnerabilities and exposes home IP addresses to scanning.</p>
-
-                <h3>Solution & Implementation</h3>
-                <p>Architected a hybrid ingress model combining <strong>Cloudflare API DNS-01 challenge automation</strong> in Nginx Proxy Manager for wildcard SSL termination, combined with a network-wide <strong>Pi-hole DNS sinkhole</strong> and a <strong>Twingate zero-trust software overlay</strong> across all primary lab machines (THQlab, THAIA, TheOnePump).</p>
-
+                <h3>Edge Firewall Migration: Consumer Router to OPNsense on Proxmox</h3>
+                <p><strong>Problem:</strong> A consumer mesh router acted as gateway, DHCP and firewall, with little visibility or control and no path to network segmentation.</p>
+                <p><strong>Solution:</strong> Installed Proxmox VE on a ZimaBoard 2. The Proxmox installer could not partition the onboard eMMC, so I installed Debian 13 first and layered Proxmox VE on top. Built an OPNsense VM with dedicated WAN and LAN bridges, rebuilt DHCP reservations and port forwards, then cut over with a snapshot and config backup as the rollback plan. The mesh units now run in access point mode.</p>
                 <h3>Key Technical Takeaways</h3>
                 <ul>
-                    <li>Eliminated exposed administration ports to the outside internet.</li>
-                    <li>Automated trusted SSL certificate provisioning without open HTTP/80 validation ports.</li>
-                    <li>Achieved network-wide ad and domain filtering across both desktop and mobile clients.</li>
+                    <li>Diagnosed a DHCP service that never started (an inotify failure on resolv.conf) and fixed it by stopping Dnsmasq from forwarding to system-defined DNS servers.</li>
+                    <li>Kept the same public address through the cutover by cloning the old router's WAN identity.</li>
+                    <li>Handed clients the Pi-holes directly as DNS, so per-device query visibility survives the new gateway.</li>
+                    <li>Pruned unneeded port forwards during the migration, including management UIs.</li>
+                </ul>
+            </div>
+
+            <div class="card case-study-card" style="margin-top: 1.5rem;">
+                <h3>Zero-Trust Remote Ingress & Redundant DNS Sinkholing</h3>
+                <p><strong>Problem:</strong> Exposing management web UIs (Portainer, Pi-hole) and game servers through port forwarding invites scanning and attacks.</p>
+                <p><strong>Solution:</strong> Wildcard SSL through Cloudflare DNS-01 automation in Nginx Proxy Manager, a <strong>Twingate</strong> zero-trust overlay for services and family access, and a <strong>Tailscale</strong> subnet router for full LAN reach. DNS filtering moved off WSL2 onto dedicated hardware: a primary Pi-hole in an LXC container and a secondary on a Raspberry Pi, synced nightly.</p>
+                <h3>Key Technical Takeaways</h3>
+                <ul>
+                    <li>No administration ports exposed to the internet.</li>
+                    <li>Trusted certificates without opening HTTP port 80 for validation.</li>
+                    <li>DNS servers don't belong in WSL2: Hyper-V's internet connection sharing claims UDP 53.</li>
+                    <li>Twingate connectors can't hairpin back to their own host, so resources that target that host live in a separate remote network.</li>
+                    <li>Never run a Twingate client on a host that runs connectors.</li>
                 </ul>
             </div>
         </section>
@@ -138,7 +170,7 @@ flowchart TD
         <!-- Automation & Code Snippets Section -->
         <section id="snippets">
             <h2>Infrastructure Code Snippets</h2>
-            
+
             <div class="card">
                 <h3>Nginx Proxy Manager Stack (Portainer Compose)</h3>
                 <pre><code class="language-yaml">
@@ -164,6 +196,23 @@ volumes:
             </div>
 
             <div class="card" style="margin-top: 1.5rem;">
+                <h3>Ollama Tuned for an 8 GB GPU and a 64K Context</h3>
+                <pre><code class="language-yaml">
+  ai-ollama:
+    image: ollama/ollama:0.40.21        # pinned, upgraded on purpose
+    ports:
+      - '127.0.0.1:11434:11434'         # localhost only
+    environment:
+      OLLAMA_CONTEXT_LENGTH: 65536      # agent needs at least 64K tokens
+      OLLAMA_FLASH_ATTENTION: 1         # less VRAM per token
+      OLLAMA_KV_CACHE_TYPE: q8_0        # context cache at about half size
+      OLLAMA_NUM_PARALLEL: 1            # one slot, one cache
+      OLLAMA_MAX_LOADED_MODELS: 2       # chat model + embedder together
+      OLLAMA_KEEP_ALIVE: 30m
+                </code></pre>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
                 <h3>Cloudflare DNS Challenge Credentials Verification</h3>
                 <pre><code class="language-bash">
 # Test Cloudflare Scoped API Token for DNS-01 SSL Automated Issuance
@@ -176,24 +225,60 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
 
         <!-- Additional Projects Section -->
         <section id="projects">
-            <h2>Systems & Home Lab Infrastructure</h2>
-            
+            <h2>Systems & Home Lab Projects</h2>
+
             <div class="grid">
                 <div class="card">
+                    <h3>Private Local AI Stack</h3>
+                    <p>A fully self-hosted assistant on THQlab: one GPU-tuned Ollama, a Postgres + pgvector index of two Obsidian vaults refreshed every 15 minutes, and Hermes Agent as a Discord bot with a web UI.</p>
+                    <ul>
+                        <li><strong>Stack:</strong> Docker, Ollama, PostgreSQL 18 + pgvector, Hermes Agent, NVIDIA Container Toolkit</li>
+                        <li><strong>Features:</strong> Hybrid keyword and meaning search, read-only mounts enforced by Docker for shared notes, pinned images, embeddings on CPU to save VRAM.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Self-Hosted Notes Sync (Obsidian LiveSync)</h3>
+                    <p>CouchDB behind Nginx Proxy Manager, restricted to the LAN, syncing end-to-end encrypted vaults across PCs, phones and tablets.</p>
+                    <ul>
+                        <li><strong>Stack:</strong> Docker, CouchDB, Obsidian Self-hosted LiveSync, Nginx Proxy Manager</li>
+                        <li><strong>Features:</strong> Per-user databases, a shared team wiki, weekly database archives and daily vault backups.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
                     <h3>Self-Hosted Password Vault (Vaultwarden)</h3>
-                    <p>Deployed a lightweight, open-source Bitwarden implementation via Docker on <strong>THQlab</strong>. Integrated with Nginx Proxy Manager for HTTPS encryption and reverse proxying.</p>
+                    <p>A lightweight, open-source Bitwarden implementation via Docker on <strong>THQlab</strong>, behind Nginx Proxy Manager for HTTPS.</p>
                     <ul>
                         <li><strong>Stack:</strong> Docker, Vaultwarden, Nginx Proxy Manager, Cloudflare DNS</li>
-                        <li><strong>Features:</strong> End-to-end encrypted password vault, 2FA/TOTP management, and secure browser/mobile synchronization.</li>
+                        <li><strong>Features:</strong> End-to-end encrypted vault, 2FA/TOTP management, browser and mobile sync.</li>
                     </ul>
                 </div>
 
                 <div class="card">
                     <h3>Self-Hosted Remote Desktop Relay (RustDesk)</h3>
-                    <p>Configured a private RustDesk relay server inside Docker to handle secure, low-latency remote desktop access across endpoints.</p>
+                    <p>A private RustDesk relay server in Docker for secure, low-latency remote desktop access across endpoints.</p>
                     <ul>
                         <li><strong>Stack:</strong> Docker, RustDesk Server, Twingate Zero Trust Network</li>
-                        <li><strong>Features:</strong> Peer-to-peer encrypted remote sessions without relying on third-party cloud relays or exposing open ports.</li>
+                        <li><strong>Features:</strong> Encrypted sessions without third-party cloud relays.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Photos, Dashboard & Design Tools</h3>
+                    <p>Immich for family photo backup, a themed Homepage dashboard with live Pi-hole and Portainer widgets, and Penpot for collaborative design.</p>
+                    <ul>
+                        <li><strong>Stack:</strong> Docker, Immich, Homepage, Penpot, SMTP2GO relay</li>
+                        <li><strong>Features:</strong> Single sign-in point per service through the reverse proxy, remote family access over Twingate.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Resilience & Operations</h3>
+                    <p>Hosts power back on after an outage and log in on their own, containers start at login, and images are pinned and upgraded by hand rather than by Watchtower.</p>
+                    <ul>
+                        <li><strong>Stack:</strong> Portainer, Proxmox snapshots, systemd timers</li>
+                        <li><strong>Next:</strong> IoT VLAN isolation, Suricata IDS, a UPS and off-site backups.</li>
                     </ul>
                 </div>
             </div>
