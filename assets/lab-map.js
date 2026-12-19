@@ -164,9 +164,9 @@
     const bestEl = root.querySelector('#lm-best');
 
     // Zone outlines
-    el('rect', { x: 320, y: 205, width: 370, height: 105, rx: 14, class: 'lm-zone' }, svg);
+    el('rect', { x: 320, y: 205, width: 370, height: 105, rx: 14, fill: 'none', stroke: '#1e293b', class: 'lm-zone' }, svg);
     el('text', { x: 690, y: 195, class: 'lm-zone-label', 'text-anchor': 'end' }, svg).textContent = 'ZimaBoard 2 · Proxmox';
-    el('rect', { x: 30, y: 420, width: 940, height: 185, rx: 14, class: 'lm-zone' }, svg);
+    el('rect', { x: 30, y: 420, width: 940, height: 185, rx: 14, fill: 'none', stroke: '#1e293b', class: 'lm-zone' }, svg);
     el('text', { x: 955, y: 595, class: 'lm-zone-label', 'text-anchor': 'end' }, svg).textContent = 'Home Lab LAN';
 
     const linkLayer = el('g', {}, svg);
@@ -183,9 +183,9 @@
     const nodeEls = {};
     Object.entries(nodes).forEach(([id, n]) => {
         const g = el('g', { class: 'lm-node lm-' + n.kind, transform: `translate(${n.x},${n.y})`, tabindex: 0, role: 'button', 'aria-label': n.title }, nodeLayer);
-        el('circle', { r: 30, class: 'lm-ring' }, g);
+        el('circle', { r: 30, fill: '#131c31', stroke: '#1e293b', class: 'lm-ring' }, g);
         el('text', { y: 8, 'text-anchor': 'middle', class: 'lm-icon' }, g).textContent = n.icon;
-        el('text', { y: 48, 'text-anchor': 'middle', class: 'lm-label' }, g).textContent = n.label;
+        el('text', { y: 48, 'text-anchor': 'middle', fill: '#94a3b8', class: 'lm-label' }, g).textContent = n.label;
         g.addEventListener('click', () => onNode(id));
         g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNode(id); } });
         nodeEls[id] = g;
