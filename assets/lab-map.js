@@ -164,10 +164,10 @@
     const bestEl = root.querySelector('#lm-best');
 
     // Zone outlines
-    el('rect', { x: 320, y: 205, width: 370, height: 90, rx: 14, class: 'lm-zone' }, svg);
-    el('text', { x: 505, y: 222, class: 'lm-zone-label', 'text-anchor': 'middle' }, svg).textContent = 'Edge · ZimaBoard 2 on Proxmox';
+    el('rect', { x: 320, y: 205, width: 370, height: 105, rx: 14, class: 'lm-zone' }, svg);
+    el('text', { x: 690, y: 195, class: 'lm-zone-label', 'text-anchor': 'end' }, svg).textContent = 'ZimaBoard 2 · Proxmox';
     el('rect', { x: 30, y: 420, width: 940, height: 185, rx: 14, class: 'lm-zone' }, svg);
-    el('text', { x: 500, y: 437, class: 'lm-zone-label', 'text-anchor': 'middle' }, svg).textContent = 'Home Lab LAN';
+    el('text', { x: 955, y: 595, class: 'lm-zone-label', 'text-anchor': 'end' }, svg).textContent = 'Home Lab LAN';
 
     const linkLayer = el('g', {}, svg);
     const nodeLayer = el('g', {}, svg);
