@@ -250,28 +250,57 @@ footer {
     font-size: 0.85rem;
 }
 
-/* --- Mermaid Diagram Fixes --- */
-.mermaid {
-    display: flex;
-    justify-content: center;
-    padding: 1rem 0;
-    overflow-x: auto;
+/* --- Interactive Network Map --- */
+.lm-card { padding: 1rem; }
+.lm-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+.lm-modes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.lm-mode, .lm-flows button, .lm-next {
+    font: inherit; font-size: 0.9rem; cursor: pointer;
+    background: var(--code-bg); color: var(--text-color);
+    border: 1px solid var(--card-border); border-radius: 999px; padding: 0.4rem 0.9rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
-
-.mermaid svg {
-    max-width: 100% !important;
-    height: auto !important;
-}
-
-.mermaid .cluster text {
-    fill: var(--text-color) !important;
-    font-weight: 600 !important;
-    font-size: 0.95rem !important;
-    transform: translateY(-6px);
-}
-
-.mermaid .cluster rect {
-    stroke: var(--card-border) !important;
-    rx: 8px !important;
-    ry: 8px !important;
+.lm-mode:hover, .lm-flows button:hover, .lm-next:hover { border-color: var(--accent-color); }
+.lm-mode.active, .lm-flows button.active { background: var(--accent-color); color: var(--bg-color); border-color: var(--accent-color); }
+.lm-mode:focus-visible, .lm-flows button:focus-visible, .lm-next:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.lm-score { display: flex; gap: 1rem; color: var(--text-muted); font-size: 0.9rem; }
+.lm-score strong { color: var(--accent-color); font-variant-numeric: tabular-nums; }
+.lm-flows { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.lm-flows[hidden] { display: none; }
+.lm-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; margin-right: 0.4rem; }
+.lm-stage { overflow-x: auto; }
+.lm-svg { width: 100%; min-width: 640px; height: auto; display: block; }
+.lm-zone { fill: none; stroke: var(--card-border); stroke-width: 2; stroke-dasharray: 6 6; }
+.lm-zone-label { fill: var(--text-muted); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.lm-link { stroke: var(--card-border); stroke-width: 3; transition: stroke 0.3s ease; }
+.lm-link-sync, .lm-link-acme, .lm-link-planned { stroke-dasharray: 6 6; }
+.lm-link-planned { opacity: 0.6; }
+.lm-link.lm-hot { stroke: var(--accent-color); }
+.lm-node { cursor: pointer; outline: none; }
+.lm-ring { fill: var(--card-bg); stroke: var(--card-border); stroke-width: 2.5; transition: stroke 0.2s ease, fill 0.2s ease; }
+.lm-core .lm-ring { stroke: #a78bfa; }
+.lm-host .lm-ring { stroke: #38bdf8; }
+.lm-svc .lm-ring { stroke: #34d399; }
+.lm-planned .lm-ring { stroke-dasharray: 5 4; opacity: 0.75; }
+.lm-planned .lm-label { font-style: italic; }
+.lm-icon { font-size: 24px; pointer-events: none; }
+.lm-label { fill: var(--text-color); font-size: 13px; font-weight: 600; pointer-events: none; }
+.lm-node:hover .lm-ring, .lm-node:focus-visible .lm-ring { stroke: var(--accent-color); stroke-width: 3.5; }
+.lm-node.lm-on .lm-ring { fill: var(--code-bg); stroke: var(--accent-color); stroke-width: 4; }
+.lm-node.lm-start .lm-ring { stroke: #10b981; stroke-width: 4; }
+.lm-node.lm-goal .lm-ring { stroke: #f59e0b; stroke-width: 4; }
+.lm-node.lm-hint .lm-ring { animation: lm-pulse 1s ease-in-out infinite; stroke: #f59e0b; }
+.lm-node.lm-wrong .lm-ring { animation: lm-shake 0.35s ease; stroke: #ef4444; }
+.lm-packet { fill: var(--accent-color); filter: drop-shadow(0 0 6px var(--accent-color)); pointer-events: none; }
+.lm-trail { fill: none; stroke: var(--accent-color); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; pointer-events: none; }
+.lm-panel { margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 8px; background: var(--code-bg); border: 1px solid var(--card-border); min-height: 4.5rem; }
+.lm-panel h3 { font-size: 1rem; color: var(--accent-color); margin-bottom: 0.25rem; }
+.lm-panel p { color: var(--text-muted); font-size: 0.95rem; }
+.lm-next { margin-left: 0.5rem; }
+.lm-roadmap { margin-top: 1rem; }
+.lm-roadmap h3 { font-size: 1.1rem; color: var(--accent-color); margin-bottom: 0.5rem; }
+@keyframes lm-pulse { 50% { stroke-width: 6; } }
+@keyframes lm-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) {
+    .lm-node.lm-hint .lm-ring, .lm-node.lm-wrong .lm-ring { animation: none; }
 }

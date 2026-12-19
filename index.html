@@ -18,11 +18,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
-    <!-- Mermaid.js for Live Network Topologies -->
-    <script type="module">
-        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
-    </script>
 </head>
 <body>
 
@@ -88,7 +83,7 @@
                 </div>
                 <div class="card">
                     <h3>Switching & Wi-Fi</h3>
-                    <p>Unmanaged gigabit switches and Orbi mesh units in access point mode. A TP-Link TL-SG108E managed switch is staged for VLAN-based IoT isolation.</p>
+                    <p>Unmanaged gigabit switches and Orbi mesh units in access point mode today. Next up: a managed switch, VLANs and a separate IoT access point.</p>
                 </div>
                 <div class="card">
                     <h3>Ingress & DNS Layer</h3>
@@ -97,41 +92,21 @@
             </div>
         </section>
 
-        <!-- Live Network Diagram (Mermaid.js) -->
+        <!-- Interactive Network Map -->
         <section id="topology">
             <h2>Network Architecture & Traffic Flow</h2>
-            <div class="card">
-                <pre class="mermaid">
-flowchart TD
-    Internet([Public Internet]) -->|DNS Resolution| CF[Cloudflare DNS]
-    Remote[Remote / Mobile Devices]
-
-    subgraph Edge ["Edge: ZimaBoard 2 on Proxmox VE"]
-        direction TB
-        OPN[OPNsense Firewall + DHCP]
-        PH1[Pi-hole Primary LXC]
-    end
-
-    Internet --> Modem[ISP Modem]
-    Modem --> OPN
-    OPN --> Switch[Unmanaged Switches]
-
-    subgraph LAN ["Home Lab LAN"]
-        direction TB
-        Switch --> AP[Orbi Mesh in AP Mode]
-        Switch --> PC1[pc-1: Docker Services, Game Servers + Local AI]
-        Switch --> PC2[pc-2: Portainer + RustDesk]
-        Switch --> PC3[pc-3: Media + Game Servers]
-        Switch --> PH2[pc-5: Pi-hole Secondary]
-        Switch --> PC4[pc-4: Tailscale Router]
-        PC1 --> NPM[Nginx Proxy Manager]
-    end
-
-    PH1 -.->|nebula-sync| PH2
-    Remote -->|Twingate Zero Trust| PC2
-    Remote -->|Tailscale| PC4
-    CF -.->|DNS-01 Challenge| NPM
-                </pre>
+            <div class="card lm-card">
+                <div id="lab-map">
+                    <noscript><p>Turn on JavaScript to explore the interactive network map.</p></noscript>
+                </div>
+            </div>
+            <div class="card lm-roadmap">
+                <h3>Coming Soon</h3>
+                <ul>
+                    <li><strong>Managed switch:</strong> replaces the unmanaged switches so traffic can be tagged by VLAN.</li>
+                    <li><strong>VLANs:</strong> separate networks for the lab, everyday devices and smart home gear, each with its own firewall rules.</li>
+                    <li><strong>Separate IoT access point:</strong> its own Wi-Fi for plugs, cameras and TVs, cut off from the lab but still filtered by Pi-hole.</li>
+                </ul>
             </div>
         </section>
 
@@ -278,7 +253,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
                     <p>Hosts power back on after an outage and log in on their own, containers start at login, and images are pinned and upgraded by hand rather than by Watchtower.</p>
                     <ul>
                         <li><strong>Stack:</strong> Portainer, Proxmox snapshots, systemd timers</li>
-                        <li><strong>Next:</strong> Managed switching with IoT VLAN isolation, Suricata IDS, a UPS and automated backups.</li>
+                        <li><strong>Next:</strong> A managed switch, VLANs, a separate IoT access point, Suricata IDS, a UPS and automated backups.</li>
                     </ul>
                 </div>
             </div>
@@ -291,6 +266,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
         </div>
     </footer>
 
+    <script src="assets/lab-map.js" defer></script>
     <script>
         hljs.highlightAll();
 
