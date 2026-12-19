@@ -52,7 +52,7 @@
             <div class="status-card">
                 <div class="status-left">
                     <span class="status-indicator online"></span>
-                    <span><strong>Infrastructure:</strong> Edge firewall (ZimaBoard 2), THQlab, THAIA, TheOnePump, Piboo</span>
+                    <span><strong>Infrastructure:</strong> Edge firewall (ZimaBoard 2), pc-1, pc-2, pc-3, pc-4, pc-5</span>
                 </div>
                 <span class="status-domain">Domain: <code>themagicalforest.net</code></span>
             </div>
@@ -67,23 +67,23 @@
                     <p>Proxmox VE on Debian 13 hosting an OPNsense VM as the router, firewall and DHCP server, plus the primary Pi-hole in an LXC container. Replaced a consumer mesh router as the gateway.</p>
                 </div>
                 <div class="card">
-                    <h3>THQlab Node</h3>
+                    <h3>pc-1 (Lab Node)</h3>
                     <p>Ryzen 9 3900X, RTX 2060 SUPER. Docker in WSL2 Ubuntu, managed from Portainer: Nginx Proxy Manager, Immich, Vaultwarden, Homepage, Obsidian LiveSync, Penpot, game servers and a GPU-backed local AI stack.</p>
                 </div>
                 <div class="card">
-                    <h3>THAIA Rig (Main Workstation)</h3>
-                    <p>Ryzen 7 5800X, RTX 3070 Ti. Hosts the central Portainer server, the RustDesk relay and Twingate connectors.</p>
+                    <h3>pc-2 (Main Workstation)</h3>
+                    <p>Ryzen 7 5800X, RTX 3070 Ti. Hosts the central Portainer server, the RustDesk relay and Twingate connectors, and takes on game servers when needed.</p>
                 </div>
                 <div class="card">
-                    <h3>TheOnePump Node</h3>
+                    <h3>pc-3 (Media Node)</h3>
                     <p>Media node hosting game servers, a Portainer agent and Twingate connectors.</p>
                 </div>
                 <div class="card">
-                    <h3>Piboo (Raspberry Pi)</h3>
+                    <h3>pc-5 (Raspberry Pi)</h3>
                     <p>Secondary Pi-hole, kept in sync with the primary nightly by nebula-sync, and monitored with Cockpit.</p>
                 </div>
                 <div class="card">
-                    <h3>ThaiITBox (Debian MacBook)</h3>
+                    <h3>pc-4 (Debian MacBook)</h3>
                     <p>A 2015 MacBook Pro repurposed with Debian 13 as a Tailscale subnet router and SSH jump box into the lab.</p>
                 </div>
                 <div class="card">
@@ -119,17 +119,17 @@ flowchart TD
     subgraph LAN ["Home Lab LAN"]
         direction TB
         Switch --> AP[Orbi Mesh in AP Mode]
-        Switch --> THQ[THQlab: Docker Services, Game Servers + Local AI]
-        Switch --> THAIA[THAIA: Portainer + RustDesk]
-        Switch --> TOP[TheOnePump: Media + Game Servers]
-        Switch --> PH2[Piboo: Pi-hole Secondary]
-        Switch --> TIB[ThaiITBox: Tailscale Router]
-        THQ --> NPM[Nginx Proxy Manager]
+        Switch --> PC1[pc-1: Docker Services, Game Servers + Local AI]
+        Switch --> PC2[pc-2: Portainer + RustDesk]
+        Switch --> PC3[pc-3: Media + Game Servers]
+        Switch --> PH2[pc-5: Pi-hole Secondary]
+        Switch --> PC4[pc-4: Tailscale Router]
+        PC1 --> NPM[Nginx Proxy Manager]
     end
 
     PH1 -.->|nebula-sync| PH2
-    Remote -->|Twingate Zero Trust| THAIA
-    Remote -->|Tailscale| TIB
+    Remote -->|Twingate Zero Trust| PC2
+    Remote -->|Tailscale| PC4
     CF -.->|DNS-01 Challenge| NPM
                 </pre>
             </div>
@@ -230,7 +230,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
             <div class="grid">
                 <div class="card">
                     <h3>Private Local AI Stack</h3>
-                    <p>A fully self-hosted assistant on THQlab: one GPU-tuned Ollama, a Postgres + pgvector index of two Obsidian vaults refreshed every 15 minutes, and Hermes Agent as a Discord bot with a web UI.</p>
+                    <p>A fully self-hosted assistant on pc-1: one GPU-tuned Ollama, a Postgres + pgvector index of two Obsidian vaults refreshed every 15 minutes, and Hermes Agent as a Discord bot with a web UI.</p>
                     <ul>
                         <li><strong>Stack:</strong> Docker, Ollama, PostgreSQL 18 + pgvector, Hermes Agent, NVIDIA Container Toolkit</li>
                         <li><strong>Features:</strong> Hybrid keyword and meaning search, read-only mounts enforced by Docker for shared notes, pinned images, embeddings on CPU to save VRAM.</li>
@@ -248,7 +248,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
 
                 <div class="card">
                     <h3>Self-Hosted Password Vault (Vaultwarden)</h3>
-                    <p>A lightweight, open-source Bitwarden implementation via Docker on <strong>THQlab</strong>, behind Nginx Proxy Manager for HTTPS.</p>
+                    <p>A lightweight, open-source Bitwarden implementation via Docker on <strong>pc-1</strong>, behind Nginx Proxy Manager for HTTPS.</p>
                     <ul>
                         <li><strong>Stack:</strong> Docker, Vaultwarden, Nginx Proxy Manager, Cloudflare DNS</li>
                         <li><strong>Features:</strong> End-to-end encrypted vault, 2FA/TOTP management, browser and mobile sync.</li>
