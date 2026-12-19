@@ -76,7 +76,7 @@
                 </div>
                 <div class="card">
                     <h3>TheOnePump Node</h3>
-                    <p>Living room media PC running a Portainer agent and Twingate connectors.</p>
+                    <p>Media node hosting game servers, a Portainer agent and Twingate connectors.</p>
                 </div>
                 <div class="card">
                     <h3>Piboo (Raspberry Pi)</h3>
@@ -88,7 +88,7 @@
                 </div>
                 <div class="card">
                     <h3>Switching & Wi-Fi</h3>
-                    <p>TP-Link TL-SG108E managed switch for VLANs, unmanaged switches at the edges, and Orbi mesh units in access point mode.</p>
+                    <p>Unmanaged gigabit switches and Orbi mesh units in access point mode. A TP-Link TL-SG108E managed switch is staged for VLAN-based IoT isolation.</p>
                 </div>
                 <div class="card">
                     <h3>Ingress & DNS Layer</h3>
@@ -114,14 +114,14 @@ flowchart TD
 
     Internet --> Modem[ISP Modem]
     Modem --> OPN
-    OPN --> Switch[Managed Switch TL-SG108E]
+    OPN --> Switch[Unmanaged Switches]
 
     subgraph LAN ["Home Lab LAN"]
         direction TB
         Switch --> AP[Orbi Mesh in AP Mode]
-        Switch --> THQ[THQlab: Docker Services + Local AI]
+        Switch --> THQ[THQlab: Docker Services, Game Servers + Local AI]
         Switch --> THAIA[THAIA: Portainer + RustDesk]
-        Switch --> TOP[TheOnePump: Media Node]
+        Switch --> TOP[TheOnePump: Media + Game Servers]
         Switch --> PH2[Piboo: Pi-hole Secondary]
         Switch --> TIB[ThaiITBox: Tailscale Router]
         THQ --> NPM[Nginx Proxy Manager]
@@ -155,7 +155,7 @@ flowchart TD
             <div class="card case-study-card" style="margin-top: 1.5rem;">
                 <h3>Zero-Trust Remote Ingress & Redundant DNS Sinkholing</h3>
                 <p><strong>Problem:</strong> Exposing management web UIs (Portainer, Pi-hole) and game servers through port forwarding invites scanning and attacks.</p>
-                <p><strong>Solution:</strong> Wildcard SSL through Cloudflare DNS-01 automation in Nginx Proxy Manager, a <strong>Twingate</strong> zero-trust overlay for services and family access, and a <strong>Tailscale</strong> subnet router for full LAN reach. DNS filtering moved off WSL2 onto dedicated hardware: a primary Pi-hole in an LXC container and a secondary on a Raspberry Pi, synced nightly.</p>
+                <p><strong>Solution:</strong> Wildcard SSL through Cloudflare DNS-01 automation in Nginx Proxy Manager, a <strong>Twingate</strong> zero-trust overlay for service access, and a <strong>Tailscale</strong> subnet router for full LAN reach. DNS filtering moved off WSL2 onto dedicated hardware: a primary Pi-hole in an LXC container and a secondary on a Raspberry Pi, synced nightly.</p>
                 <h3>Key Technical Takeaways</h3>
                 <ul>
                     <li>No administration ports exposed to the internet.</li>
@@ -242,7 +242,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
                     <p>CouchDB behind Nginx Proxy Manager, restricted to the LAN, syncing end-to-end encrypted vaults across PCs, phones and tablets.</p>
                     <ul>
                         <li><strong>Stack:</strong> Docker, CouchDB, Obsidian Self-hosted LiveSync, Nginx Proxy Manager</li>
-                        <li><strong>Features:</strong> Per-user databases, a shared team wiki, weekly database archives and daily vault backups.</li>
+                        <li><strong>Features:</strong> Per-user databases, a shared team wiki and LAN-only access through the reverse proxy.</li>
                     </ul>
                 </div>
 
@@ -266,10 +266,10 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
 
                 <div class="card">
                     <h3>Photos, Dashboard & Design Tools</h3>
-                    <p>Immich for family photo backup, a themed Homepage dashboard with live Pi-hole and Portainer widgets, and Penpot for collaborative design.</p>
+                    <p>Immich for self-hosted photos, a themed Homepage dashboard with live Pi-hole and Portainer widgets, and Penpot for collaborative design.</p>
                     <ul>
                         <li><strong>Stack:</strong> Docker, Immich, Homepage, Penpot, SMTP2GO relay</li>
-                        <li><strong>Features:</strong> Single sign-in point per service through the reverse proxy, remote family access over Twingate.</li>
+                        <li><strong>Features:</strong> HTTPS for every service through the reverse proxy, remote access over Twingate.</li>
                     </ul>
                 </div>
 
@@ -278,7 +278,7 @@ curl -X GET "https://api.cloudflare.com/client/v4/user/tokens/verify" \
                     <p>Hosts power back on after an outage and log in on their own, containers start at login, and images are pinned and upgraded by hand rather than by Watchtower.</p>
                     <ul>
                         <li><strong>Stack:</strong> Portainer, Proxmox snapshots, systemd timers</li>
-                        <li><strong>Next:</strong> IoT VLAN isolation, Suricata IDS, a UPS and off-site backups.</li>
+                        <li><strong>Next:</strong> Managed switching with IoT VLAN isolation, Suricata IDS, a UPS and automated backups.</li>
                     </ul>
                 </div>
             </div>
